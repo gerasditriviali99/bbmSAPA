@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Rekap Pembelian BBM SAPA - Cloud</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>window.jsPDF = window.jspdf.jsPDF;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-emerald-50 min-h-screen p-4 md:p-8 text-slate-800">
+
+    <div class="max-w-6xl mx-auto space-y-8">
+        
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-500 rounded-3xl shadow-xl shadow-emerald-500/20 p-8 text-white flex flex-col md:flex-row items-center justify-between gap-4 overflow-hidden relative">
+            <div class="absolute -right-10 -top-10 opacity-10">
+                <i class="ph-fill ph-gas-pump text-9xl"></i>
+            </div>
+            <div class="z-10 text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-3 mb-2">
+                    <i class="ph ph-gas-pump text-3xl"></i>
+                    <h1 class="text-3xl font-bold tracking-tight">Rekap BBM SAPA</h1>
+                </div>
+                <p class="text-emerald-50 text-sm md:text-base font-medium">Pencatatan Operasional Otomatis & Terpusat di Cloud</p>
+            </div>
+            <div class="z-10 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/30 flex items-center gap-2">
+                <span class="relative flex h-3 w-3">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-100"></span>
+                </span>
+                <span class="text-sm font-semibold">Sistem Online</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-1 flex flex-col gap-6">
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 flex items-center gap-5 flex-grow">
+                    <div class="p-4 bg-emerald-100 rounded-2xl text-emerald-600"><i class="ph ph-money text-3xl"></i></div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-500 mb-1">Total Pengeluaran</p>
+                        <h3 id="dashTotalBiaya" class="text-2xl font-bold text-slate-800 tracking-tight">Rp 0</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 flex items-center gap-5 flex-grow">
+                    <div class="p-4 bg-blue-100 rounded-2xl text-blue-600"><i class="ph ph-drop text-3xl"></i></div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-500 mb-1">Total Volume BBM</p>
+                        <h3 id="dashTotalLiter" class="text-2xl font-bold text-slate-800 tracking-tight">0 L</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="md:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                    <i class="ph-fill ph-chart-pie-slice text-emerald-600 mr-2 text-xl"></i> Komposisi Biaya per Jenis BBM
+                </h3>
+                <div class="h-56 w-full relative">
+                    <canvas id="bbmChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 h-fit">
+                <div class="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100">
+                    <i class="ph ph-note-pencil text-xl text-emerald-600"></i>
+                    <h2 class="text-xl font-bold text-slate-800">Input Data</h2>
+                </div>
+
+                <form id="formBBM" class="space-y-5">
+                    <div>
+                        <label class="flex items-center gap-1.5 text-sm font-semibold text-slate-600 mb-2">
+                            <i class="ph ph-calendar-blank text-slate-400"></i> Tanggal
+                        </label>
+                        <input type="date" id="tanggal" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all duration-200">
+                    </div>
+
+                    <div>
+                        <label class="flex items-center gap-1.5 text-sm font-semibold text-slate-600 mb-2">
+                            <i class="ph ph-car-profile text-slate-400"></i> Nomor Polisi
+                        </label>
+                        <input type="text" id="nopol" placeholder="Contoh: B 1234 ABC" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none uppercase transition-all duration-200">
+                    </div>
+
+                    <div>
+                        <label class="flex items-center gap-1.5 text-sm font-semibold text-slate-600 mb-2">
+                            <i class="ph ph-drop text-slate-400"></i> Jenis BBM
+                        </label>
+                        <select id="jenisBBM" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all duration-200">
+                            <option value="" disabled selected>Pilih Jenis BBM</option>
+                            <option value="Pertalite">Pertalite</option>
+                            <option value="Pertamax">Pertamax</option>
+                            <option value="Biosolar">Biosolar</option>
+                            <option value="Dexlite">Dexlite</option>
+                            <option value="Pertamina Dex">Pertamina Dex</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="flex items-center gap-1.5 text-sm font-semibold text-slate-600 mb-2">
+                            <i class="ph ph-flask text-slate-400"></i> Jumlah (Liter)
+                        </label>
+                        <input type="number" id="liter" step="0.01" placeholder="0.00" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all duration-200">
+                    </div>
+
+                    <div>
+                        <label class="flex items-center gap-1.5 text-sm font-semibold text-slate-600 mb-2">
+                            <i class="ph ph-money text-slate-400"></i> Total Harga (Rp)
+                        </label>
+                        <input type="number" id="harga" placeholder="Contoh: 150000" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all duration-200">
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" id="btnSimpan" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-500/30 transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed">
+                            <i class="ph ph-cloud-arrow-up text-xl"></i>
+                            <span>Simpan ke Cloud</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 flex flex-col h-full">
+                
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <i class="ph ph-table text-xl text-emerald-600"></i>
+                        <h2 class="text-xl font-bold text-slate-800">Daftar Rekapitulasi</h2>
+                    </div>
+                    <button onclick="muatDataDariSheets()" class="flex items-center gap-1.5 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-4 rounded-lg font-semibold transition-colors duration-200">
+                        <i class="ph ph-arrows-clockwise text-lg"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap gap-3 items-end bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-6">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500 mb-1 block">Dari Tanggal</label>
+                        <input type="date" id="filterStart" class="bg-white border border-slate-200 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-500 mb-1 block">Sampai Tanggal</label>
+                        <input type="date" id="filterEnd" class="bg-white border border-slate-200 rounded-lg p-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="terapkanFilter()" class="bg-slate-700 hover:bg-slate-800 text-white py-2 px-4 rounded-lg text-sm font-semibold transition-colors">Terapkan</button>
+                        <button onclick="resetFilter()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 px-4 rounded-lg text-sm font-semibold transition-colors">Reset</button>
+                    </div>
+                    
+                    <div class="ml-auto w-full sm:w-auto mt-4 sm:mt-0 flex flex-col sm:flex-row gap-2">
+                        <button onclick="resetDataCloud()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-300 py-2 px-4 rounded-lg text-sm font-bold transition-all duration-200">
+                            <i class="ph ph-trash text-lg"></i> Hapus & Mulai Baru
+                        </button>
+                        <button onclick="downloadPDF()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white py-2 px-5 rounded-lg text-sm font-bold shadow-lg shadow-rose-500/20 transform hover:-translate-y-0.5 transition-all duration-200">
+                            <i class="ph ph-file-pdf text-lg"></i> Unduh PDF
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex-grow flex flex-col justify-between">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead>
+                                <tr class="text-slate-500 text-xs uppercase tracking-wider border-b-2 border-slate-100">
+                                    <th class="p-4 font-semibold rounded-tl-xl">Tanggal</th>
+                                    <th class="p-4 font-semibold">No. Polisi</th>
+                                    <th class="p-4 font-semibold">Jenis BBM</th>
+                                    <th class="p-4 font-semibold text-right">Liter</th>
+                                    <th class="p-4 font-semibold text-right rounded-tr-xl">Total Harga</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelBody" class="text-sm font-medium text-slate-700">
+                                </tbody>
+                            <tfoot>
+                                <tr class="bg-slate-50 border-t-2 border-slate-200 text-slate-800 font-bold">
+                                    <td colspan="4" class="p-4 text-right">TOTAL KESELURUHAN:</td>
+                                    <td id="totalBiayaBawah" class="p-4 text-right text-emerald-700 text-base">Rp 0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div id="paginationControls" class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 border-t border-slate-100 rounded-b-xl mt-2">
+                        </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
