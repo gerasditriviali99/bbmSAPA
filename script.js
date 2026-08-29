@@ -1,7 +1,7 @@
 // script.js
 
 // MASUKKAN URL WEB APP GOOGLE APPS SCRIPT KAMU DI SINI
-const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwW5TlZ4MGdbpUqHu6rS2v01ahA3I57Kv5JN-qJJGWIipSOA19K--JiF2XKyntLPZbaTw/exec";
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwAPFgeLw1dHULQ9lJKPhzymdLEElsxwVGSMpVraXWH3ndLURxZeqszXRzdq8Q7vk5KHA/exec";
 
 let allDataCache = []; 
 let currentFilteredData = [];
